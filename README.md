@@ -23,8 +23,5 @@ This repository is an internal developer platform which gives a team a repeatabl
 
 Before production use, configure GitHub OIDC trust, the secrets backend, alert receivers, image signing and backup retention for your organization.
 
-## Requirements coverage
-
-The checklist in `req.txt` is mapped to concrete files in `docs/requirements-matrix.md`.
 
 For the complete installation, deployment, promotion, rollback and cleanup procedure, see [run.md](run.md).
