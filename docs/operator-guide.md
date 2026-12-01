@@ -1,0 +1,5 @@
+# Operator guide
+
+Install the `kube-prometheus-stack`, Loki and Fluent Bit charts, configure Grafana's `grafana-admin` Secret from the secret manager, and replace the Loki role ARN in `platform/logging/loki-values.yaml` with the Terraform output. `scripts/install-platform.sh` reads the Terraform-provisioned Loki S3 bucket names and passes them to Helm. Replace the External Secrets role ARN in `platform/secrets/external-secrets-values.yaml` with its Terraform output, install External Secrets and apply the AWS Secrets Manager `ClusterSecretStore`. Dashboards are available in Grafana; ServiceMonitors scrape `/metrics`, and logs are queried in Loki by namespace and pod. Check Argo CD sync status first, then `kubectl describe deployment` and pod events. Follow the alert's runbook. To roll back, revert the Git commit and wait for Argo CD reconciliation.
+
+Production EKS API access is private by default. Run `kubectl`, Argo CD and operational tooling from a VPN, bastion or CI runner with network access to the VPC. Dev explicitly enables public access only for demonstration and should be restricted to trusted CIDRs before use.

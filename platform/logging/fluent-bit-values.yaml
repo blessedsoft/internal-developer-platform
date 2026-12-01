@@ -1,0 +1,8 @@
+config:
+  outputs: |
+    [OUTPUT]
+        Name  loki
+        Match *
+        Host  loki.monitoring.svc
+        Port 3100
+        Labels job=fluentbit,namespace=$kubernetes['namespace_name']

@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: sample-service, labels: { app: sample-service } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: sample-service } }
+  template:
+    metadata: { labels: { app: sample-service } }
+    spec:
+      serviceAccountName: sample-service
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault }, fsGroup: 10001 }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          # Keep workloads spread across zones when possible, but allow the
+          # single-node local development cluster to schedule successfully.
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: sample-service } }
+      containers:
+        - name: app
+          image: ghcr.io/example/sample-service:0.1.1
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8080 }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          readinessProbe: { httpGet: { path: /health, port: http } }
+          livenessProbe: { httpGet: { path: /health, port: http } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }

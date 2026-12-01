@@ -1,0 +1,6 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform/backend.hcl
+*.tfvars.local
+.DS_Store

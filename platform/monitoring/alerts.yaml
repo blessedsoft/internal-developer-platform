@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: platform-alerts, namespace: monitoring }
+spec:
+  groups:
+    - name: platform
+      rules:
+        - alert: DeploymentUnavailable
+          expr: kube_deployment_status_replicas_available < kube_deployment_spec_replicas
+          for: 10m
+          annotations: { runbook: docs/runbooks/deployment-unavailable.md }
+        - alert: PodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+          for: 5m
+          annotations: { runbook: docs/runbooks/pod-crashloop.md }
+        - alert: HighCPU
+          expr: (sum(rate(container_cpu_usage_seconds_total[5m])) by (pod) / sum(kube_pod_container_resource_limits{resource="cpu"}) by (pod)) > .8
+          for: 10m
+          annotations: { runbook: docs/runbooks/high-cpu.md }
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 10m
+          annotations: { runbook: docs/runbooks/node-not-ready.md }
+        - alert: DiskPressure
+          expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
+          for: 10m
+          annotations: { runbook: docs/runbooks/disk-pressure.md }

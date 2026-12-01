@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Namespace
+metadata: { name: platform-dev }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: platform-production }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: platform-monitoring-read }
+rules:
+  - apiGroups: ["", apps]
+    resources: [pods, services, endpoints, deployments]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: developer, namespace: platform-dev }
+rules:
+  - apiGroups: [""]
+    resources: [pods, services, configmaps]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: developer, namespace: platform-dev }
+subjects:
+  - kind: Group
+    name: platform-developers
+    apiGroup: rbac.authorization.k8s.io
+roleRef: { kind: Role, name: developer, apiGroup: rbac.authorization.k8s.io }
